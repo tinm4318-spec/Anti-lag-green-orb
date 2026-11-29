@@ -11,7 +11,7 @@ local destroyedBlocks = 0
 local scanConn = nil
 
 local keptBricks = {}
-local KEEP_COUNT = 2
+local KEEP_COUNT = 1
 
 local keptFolder = workspace:FindFirstChild("AntiOrbLagKept")
 if not keptFolder then
@@ -42,11 +42,24 @@ local function cleanupKept()
     end
 end
 
+local function enforceKeptFields()
+    for _, kept in ipairs(keptBricks) do
+        if kept and kept.Parent then
+            for _, child in ipairs(kept:GetChildren()) do
+                if child.Name == "Field" then
+                    pcall(function() child:Destroy() end)
+                end
+            end
+        end
+    end
+end
+
 local function scanOnce()
     if not enabled then return 0, 0 end
     local bricks = workspace:FindFirstChild("Bricks")
     if not bricks then return 0, 0 end
     cleanupKept()
+    enforceKeptFields()
 
     local removed = 0
     local destroyed = 0
@@ -60,10 +73,12 @@ local function scanOnce()
 
         if #keptBricks < KEEP_COUNT then
             table.insert(keptBricks, part)
-            local okField = pcall(function() field:Destroy() end)
-            if okField then
-                removed = removed + 1
-                pcall(function() part.Parent = keptFolder end)
+            pcall(function() part.Parent = keptFolder end)
+            for _, child in ipairs(part:GetChildren()) do
+                if child.Name == "Field" then
+                    local ok = pcall(function() child:Destroy() end)
+                    if ok then removed = removed + 1 end
+                end
             end
         else
             local ok = pcall(function() part:Destroy() end)
@@ -127,13 +142,11 @@ countLabel.Font = Enum.Font.GothamMedium
 countLabel.TextSize = 10
 countLabel.TextColor3 = Color3.fromRGB(150, 150, 155)
 countLabel.TextXAlignment = Enum.TextXAlignment.Left
-countLabel.Text = "kept: 0/2 | fields: 0 | blocks: 0"
+countLabel.Text = "fields: 0 | blocks: 0"
 countLabel.Parent = frame
 
 local function refreshCountLabel()
-    countLabel.Text = "kept: " .. #keptBricks .. "/" .. KEEP_COUNT ..
-        " | fields: " .. removedFields ..
-        " | blocks: " .. destroyedBlocks
+    countLabel.Text = "fields: " .. removedFields .. " | blocks: " .. destroyedBlocks
 end
 
 local function refreshToggleVisual()
@@ -212,4 +225,4 @@ do
 end
 
 refreshToggleVisual()
-print("Lucia two big balls so hot")
+print("Lucia two big ballssssass")
