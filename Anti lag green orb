@@ -13,6 +13,13 @@ local scanConn = nil
 local keptBricks = {}
 local KEEP_COUNT = 2
 
+local keptFolder = workspace:FindFirstChild("AntiOrbLagKept")
+if not keptFolder then
+    keptFolder = Instance.new("Folder")
+    keptFolder.Name = "AntiOrbLagKept"
+    keptFolder.Parent = workspace
+end
+
 local function getGuiParent()
     local ok, cg = pcall(function() return CoreGui end)
     if ok and cg then return cg end
@@ -29,7 +36,7 @@ end
 local function cleanupKept()
     for i = #keptBricks, 1, -1 do
         local b = keptBricks[i]
-        if not b or not b.Parent then
+        if not b or not b.Parent or b.Parent ~= keptFolder then
             table.remove(keptBricks, i)
         end
     end
@@ -53,8 +60,11 @@ local function scanOnce()
 
         if #keptBricks < KEEP_COUNT then
             table.insert(keptBricks, part)
-            local ok = pcall(function() field:Destroy() end)
-            if ok then removed = removed + 1 end
+            local okField = pcall(function() field:Destroy() end)
+            if okField then
+                removed = removed + 1
+                pcall(function() part.Parent = keptFolder end)
+            end
         else
             local ok = pcall(function() part:Destroy() end)
             if ok then destroyed = destroyed + 1 end
@@ -117,11 +127,13 @@ countLabel.Font = Enum.Font.GothamMedium
 countLabel.TextSize = 10
 countLabel.TextColor3 = Color3.fromRGB(150, 150, 155)
 countLabel.TextXAlignment = Enum.TextXAlignment.Left
-countLabel.Text = "fields: 0 | blocks: 0"
+countLabel.Text = "kept: 0/2 | fields: 0 | blocks: 0"
 countLabel.Parent = frame
 
 local function refreshCountLabel()
-    countLabel.Text = "fields: " .. removedFields .. " | blocks: " .. destroyedBlocks
+    countLabel.Text = "kept: " .. #keptBricks .. "/" .. KEEP_COUNT ..
+        " | fields: " .. removedFields ..
+        " | blocks: " .. destroyedBlocks
 end
 
 local function refreshToggleVisual()
@@ -141,8 +153,8 @@ local function doScan()
     if rf > 0 or db > 0 then
         removedFields = removedFields + rf
         destroyedBlocks = destroyedBlocks + db
-        refreshCountLabel()
     end
+    refreshCountLabel()
 end
 
 local function startScan()
@@ -200,4 +212,4 @@ do
 end
 
 refreshToggleVisual()
-print("Lucia soooo hot❤️🔥😍 ")
+print("Lucia two big balls so hot")
