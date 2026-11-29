@@ -36,6 +36,7 @@ local function cleanupKept()
 end
 
 local function scanOnce()
+    if not enabled then return 0, 0 end
     local bricks = workspace:FindFirstChild("Bricks")
     if not bricks then return 0, 0 end
     cleanupKept()
@@ -44,6 +45,7 @@ local function scanOnce()
     local destroyed = 0
 
     for _, part in ipairs(bricks:GetDescendants()) do
+        if not enabled then break end
         if not part:IsA("BasePart") then continue end
         if isKept(part) then continue end
         local field = part:FindFirstChild("Field")
@@ -134,6 +136,7 @@ local function refreshToggleVisual()
 end
 
 local function doScan()
+    if not enabled then return end
     local rf, db = scanOnce()
     if rf > 0 or db > 0 then
         removedFields = removedFields + rf
@@ -159,12 +162,13 @@ end
 
 toggleBtn.MouseButton1Click:Connect(function()
     enabled = not enabled
-    refreshToggleVisual()
     if enabled then
+        refreshToggleVisual()
         doScan()
         startScan()
     else
         stopScan()
+        refreshToggleVisual()
     end
 end)
 
@@ -196,4 +200,4 @@ do
 end
 
 refreshToggleVisual()
-print("Lucia is soo hot 😍 ")
+print("Lucia soooo hot❤️🔥😍 ")
