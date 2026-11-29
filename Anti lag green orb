@@ -10,6 +10,8 @@ local removedFields = 0
 local destroyedBlocks = 0
 local scanConn = nil
 
+local KEEP_COUNT = 2
+
 local function getGuiParent()
     local ok, cg = pcall(function() return CoreGui end)
     if ok and cg then return cg end
@@ -20,16 +22,11 @@ local function collectFieldBricks()
     local bricks = workspace:FindFirstChild("Bricks")
     if not bricks then return {} end
     local result = {}
-    local function recurse(container)
-        for _, child in ipairs(container:GetChildren()) do
-            if child:FindFirstChild("Field") then
-                table.insert(result, child)
-            else
-                recurse(child)
-            end
+    for _, desc in ipairs(bricks:GetDescendants()) do
+        if desc:IsA("BasePart") and desc:FindFirstChild("Field") then
+            table.insert(result, desc)
         end
     end
-    recurse(bricks)
     return result
 end
 
@@ -40,16 +37,17 @@ local function scanOnce()
     local removed = 0
     local destroyed = 0
 
-    local keep = fieldBricks[1]
-    local field = keep:FindFirstChild("Field")
-    if field then
-        local ok = pcall(function() field:Destroy() end)
-        if ok then removed = 1 end
-    end
-
-    for i = 2, #fieldBricks do
-        local ok = pcall(function() fieldBricks[i]:Destroy() end)
-        if ok then destroyed = destroyed + 1 end
+    for i = 1, #fieldBricks do
+        if i <= KEEP_COUNT then
+            local field = fieldBricks[i]:FindFirstChild("Field")
+            if field then
+                local ok = pcall(function() field:Destroy() end)
+                if ok then removed = removed + 1 end
+            end
+        else
+            local ok = pcall(function() fieldBricks[i]:Destroy() end)
+            if ok then destroyed = destroyed + 1 end
+        end
     end
 
     return removed, destroyed
