@@ -10,6 +10,7 @@ local removedFields = 0
 local destroyedBlocks = 0
 local scanConn = nil
 
+local keptBricks = {}
 local KEEP_COUNT = 2
 
 local function getGuiParent()
@@ -18,34 +19,42 @@ local function getGuiParent()
     return LP:WaitForChild("PlayerGui")
 end
 
-local function collectFieldBricks()
-    local bricks = workspace:FindFirstChild("Bricks")
-    if not bricks then return {} end
-    local result = {}
-    for _, desc in ipairs(bricks:GetDescendants()) do
-        if desc:IsA("BasePart") and desc:FindFirstChild("Field") then
-            table.insert(result, desc)
+local function isKept(part)
+    for _, b in ipairs(keptBricks) do
+        if b == part then return true end
+    end
+    return false
+end
+
+local function cleanupKept()
+    for i = #keptBricks, 1, -1 do
+        local b = keptBricks[i]
+        if not b or not b.Parent then
+            table.remove(keptBricks, i)
         end
     end
-    return result
 end
 
 local function scanOnce()
-    local fieldBricks = collectFieldBricks()
-    if #fieldBricks == 0 then return 0, 0 end
+    local bricks = workspace:FindFirstChild("Bricks")
+    if not bricks then return 0, 0 end
+    cleanupKept()
 
     local removed = 0
     local destroyed = 0
 
-    for i = 1, #fieldBricks do
-        if i <= KEEP_COUNT then
-            local field = fieldBricks[i]:FindFirstChild("Field")
-            if field then
-                local ok = pcall(function() field:Destroy() end)
-                if ok then removed = removed + 1 end
-            end
+    for _, part in ipairs(bricks:GetDescendants()) do
+        if not part:IsA("BasePart") then continue end
+        if isKept(part) then continue end
+        local field = part:FindFirstChild("Field")
+        if not field then continue end
+
+        if #keptBricks < KEEP_COUNT then
+            table.insert(keptBricks, part)
+            local ok = pcall(function() field:Destroy() end)
+            if ok then removed = removed + 1 end
         else
-            local ok = pcall(function() fieldBricks[i]:Destroy() end)
+            local ok = pcall(function() part:Destroy() end)
             if ok then destroyed = destroyed + 1 end
         end
     end
@@ -187,4 +196,4 @@ do
 end
 
 refreshToggleVisual()
-print("Lucia is so hot🔥 ")
+print("Lucia is soo hot 😍 ")
